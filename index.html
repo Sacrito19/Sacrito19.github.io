@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Valentín 🌸</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;font-family:'Segoe UI',sans-serif;background:#f0f0f0}
+
+/* ===== VARIABLES ===== */
+:root{
+    --main-circle-size:120px;
+    --selector-size:100px;
+}
+
+/* ===== CÍRCULOS PRINCIPALES (TODOS EN EL MISMO CENTRO) ===== */
+.circle{
+    position:absolute;
+    width:var(--main-circle-size);
+    height:var(--main-circle-size);
+    border-radius:50%;
+    cursor:pointer;
+    animation:popIn .6s ease forwards;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    -webkit-tap-highlight-color:transparent;
+}
+
+.hoverable:hover{
+    transform:translate(-50%,-50%) scale(1.15);
+}
+
+@keyframes popIn{
+    from{transform:translate(-50%,-50%) scale(0);opacity:0}
+    to{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+
+.sky{background:#8fd3ff;z-index:1}
+.grass{background:#6fcf97;z-index:2}
+.stemBtn{background:#2f8f46;z-index:3}
+.redBtn{background:#ff4d6d;z-index:6}
+
+/* ===== EXPANSIONES ===== */
+.expand-sky{animation:skyExpand 1.2s ease forwards}
+@keyframes skyExpand{
+    to{
+        position:fixed;
+        inset:0;
+        width:100vw;
+        height:100vh;
+        left:0;
+        top:0;
+        transform:none;
+        border-radius:0;
+        cursor:default;
+    }
+}
+
+.expand-grass{animation:grassExpand 1.2s ease forwards}
+@keyframes grassExpand{
+    to{
+        position:fixed;
+        left:0;
+        bottom:0;
+        width:100vw;
+        height:40vh;
+        top:auto;
+        transform:none;
+        border-radius:0;
+        cursor:default;
+    }
+}
+
+/* ===== NUBES ===== */
+.cloud{
+    position:absolute;
+    width:140px;
+    height:60px;
+    background:white;
+    border-radius:50px;
+    opacity:.85;
+    z-index:1;
+    animation:cloudMove linear infinite;
+}
+.cloud:before,.cloud:after{
+    content:"";
+    position:absolute;
+    background:white;
+    border-radius:50%;
+}
+.cloud:before{width:60px;height:60px;top:-30px;left:20px}
+.cloud:after{width:80px;height:80px;top:-40px;left:50px}
+@keyframes cloudMove{to{transform:translateX(140vw)}}
+
+/* ===== TALLOS ===== */
+.stem{
+    position:absolute;
+    width:6px;
+    height:0;
+    background:#2f8f46;
+    transform-origin:bottom center;
+    animation:growStem 1s ease forwards,sway 6s ease-in-out infinite;
+    z-index:3;
+}
+@keyframes growStem{to{height:140px}}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg)}}
+
+/* ===== HOJAS ===== */
+.leaf{
+    position:absolute;
+    width:18px;
+    height:10px;
+    background:#3fa85b;
+    border-radius:50% 50% 50% 0;
+    animation:leafSway 4s ease-in-out infinite;
+}
+@keyframes leafSway{50%{transform:rotate(15deg)}}
+
+/* ===== PUNTA ===== */
+.stem-tip{
+    position:absolute;
+    width:12px;
+    height:12px;
+    background:#2f8f46;
+    border-radius:50%;
+    top:-6px;
+    left:-3px;
+}
+
+/* ===== PÉTALOS ===== */
+.petal{
+    position:absolute;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    animation:popInPetal .4s ease forwards;
+    z-index:4;
+}
+@keyframes popInPetal{
+    from{transform:scale(0);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+.pink{background:#f7b2c4}
+.blue{background:#b3e5fc}
+.lilac{background:#d1b3ff}
+
+/* ===== CENTRO BLANCO ===== */
+.flower-center{
+    position:absolute;
+    width:12px;
+    height:12px;
+    background:white;
+    border-radius:50%;
+    z-index:5;
+}
+
+/* ===== SELECTORES ===== */
+.selector{
+    width:var(--selector-size);
+    height:var(--selector-size);
+    border-radius:50%;
+    position:absolute;
+    cursor:pointer;
+    animation:popInSelector .6s ease forwards;
+    z-index:5;
+}
+.selector:hover{transform:scale(1.15)}
+@keyframes popInSelector{
+    from{transform:scale(0);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+/* ===== IMAGEN (MÁS ABAJO QUE EL CENTRO) ===== */
+.final-image{
+    position:absolute;
+    width:320px;
+    left:50%;
+    top:65%; /* 🔥 MÁS ABAJO */
+    transform:translate(-50%,-50%);
+    opacity:0;
+    transition:opacity 1s ease;
+    z-index:7;
+}
+
+/* ===== TEXTO ===== */
+.final-text{
+    position:absolute;
+    top:18%;
+    width:100%;
+    text-align:center;
+    font-size:2.5em;
+    color:white;
+    opacity:0;
+    padding:0 12px;
+    animation:textAppear 2s ease forwards;
+    z-index:10;
+    text-shadow:0 4px 10px rgba(0,0,0,.3);
+}
+@keyframes textAppear{
+    from{opacity:0;transform:translateY(30px)}
+    to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+<script>
+window.onload=()=>{
+const body=document.body;
+let stems=[], flowersDone=0;
+const TOTAL_STEMS=18;
+const MIN_DISTANCE=40;
+
+/* ===== CIELO ===== */
+const sky=document.createElement("div");
+sky.className="circle sky hoverable";
+body.appendChild(sky);
+
+sky.onclick=()=>{
+    sky.classList.remove("hoverable");
+    sky.onclick=null;
+    sky.classList.add("expand-sky");
+    createClouds();
+    setTimeout(createGrass,1200);
+};
+
+/* ===== NUBES ===== */
+function createClouds(){
+    for(let i=0;i<7;i++){
+        const c=document.createElement("div");
+        c.className="cloud";
+        c.style.top=(40+Math.random()*200)+"px";
+        c.style.left=(Math.random()*innerWidth)+"px";
+        c.style.animationDuration=(30+Math.random()*30)+"s";
+        body.appendChild(c);
+    }
+}
+
+/* ===== CÉSPED ===== */
+function createGrass(){
+    const g=document.createElement("div");
+    g.className="circle grass hoverable";
+    body.appendChild(g);
+
+    g.onclick=()=>{
+        g.classList.remove("hoverable");
+        g.onclick=null;
+        g.classList.add("expand-grass");
+        setTimeout(createStemButton,1200);
+    };
+}
+
+/* ===== BOTÓN TALLOS ===== */
+function createStemButton(){
+    const b=document.createElement("div");
+    b.className="circle stemBtn hoverable";
+    body.appendChild(b);
+
+    b.onclick=()=>{
+        b.remove();
+        createStems();
+        setTimeout(createSelectors,1000);
+    };
+}
+
+/* ===== TALLOS ===== */
+function createStems(){
+    stems=[];
+    const usedX=[];
+    const grassTop=innerHeight*0.6;
+
+    while(stems.length<TOTAL_STEMS){
+        const x=Math.random()*innerWidth*0.8+innerWidth*0.1;
+        if(usedX.every(px=>Math.abs(px-x)>MIN_DISTANCE)){
+            usedX.push(x);
+            const s=document.createElement("div");
+            s.className="stem";
+            s.style.left=x+"px";
+            s.style.top=(grassTop+Math.random()*120)+"px";
+
+            const tip=document.createElement("div");
+            tip.className="stem-tip";
+            s.appendChild(tip);
+
+            for(let i=0;i<2;i++){
+                const l=document.createElement("div");
+                l.className="leaf";
+                l.style.top=(i?60:110)+"px";
+                l.style.left=Math.random()>0.5?"6px":"-18px";
+                s.appendChild(l);
+            }
+
+            body.appendChild(s);
+            stems.push(s);
+        }
+    }
+}
+
+/* ===== SELECTORES ===== */
+function createSelectors(){
+    const colors=["pink","blue","lilac"];
+    const spacing=120;
+
+    colors.forEach((c,i)=>{
+        const s=document.createElement("div");
+        s.className="selector "+c;
+
+        const centerX=innerWidth/2;
+        s.style.left=(centerX - spacing + i*spacing - 50)+"px";
+        s.style.top=(innerHeight*0.25)+"px";
+
+        body.appendChild(s);
+
+        s.onclick=()=>{
+            s.remove();
+            createPetals(c,i*6);
+            afterFlowerClick();
+        };
+    });
+}
+
+function afterFlowerClick(){
+    flowersDone++;
+    if(flowersDone===3){
+        setTimeout(createFinalRedButton,800);
+    }
+}
+
+/* ===== PÉTALOS ===== */
+function createPetals(color,start){
+    for(let i=start;i<start+6;i++){
+        const r=stems[i].getBoundingClientRect();
+        const cx=r.left+r.width/2;
+        const cy=r.top;
+
+        for(let a=0;a<5;a++){
+            const p=document.createElement("div");
+            p.className="petal "+color;
+            p.style.left=(cx+Math.cos(a*1.26)*18-15)+"px";
+            p.style.top=(cy+Math.sin(a*1.26)*18-15)+"px";
+            body.appendChild(p);
+        }
+
+        const center=document.createElement("div");
+        center.className="flower-center";
+        center.style.left=(cx-6)+"px";
+        center.style.top=(cy-6)+"px";
+        body.appendChild(center);
+    }
+}
+
+/* ===== ROJO FINAL ===== */
+function createFinalRedButton(){
+    const r=document.createElement("div");
+    r.className="circle redBtn hoverable";
+    body.appendChild(r);
+
+    r.onclick=()=>{
+        r.classList.remove("hoverable");
+
+        const img=document.createElement("img");
+        img.src="fresagato.png";
+        img.className="final-image";
+        body.appendChild(img);
+
+        requestAnimationFrame(()=>{
+            const rect=img.getBoundingClientRect();
+
+            r.style.transition="all 1s ease";
+            r.style.left=(rect.left+rect.width/2)+"px";
+            r.style.top=(rect.top+rect.height/2)+"px";
+            r.style.transform="translate(-50%,-50%) scale(0.2)";
+
+            setTimeout(()=>{
+                r.remove();
+                img.style.opacity=1;
+                setTimeout(showText,800);
+            },1000);
+        });
+    };
+}
+
+/* ===== TEXTO ===== */
+function showText(){
+    const t=document.createElement("div");
+    t.className="final-text";
+    t.innerHTML="Jarlesa,<br>¿quieres ser mi San Valentín? 🩷";
+    body.appendChild(t);
+}
+
+};
+</script>
+</body>
+</html>
